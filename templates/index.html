@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#124c36">
+    <meta
+      name="description"
+      content="KrishiRakshak research prototype for crop-image screening and weather-aware early warning."
+    >
+    <title>KrishiRakshak | Crop Early Warning</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#analysis">Skip to crop analysis</a>
+
+    <header class="site-header">
+      <div class="container navigation">
+        <a class="brand" href="#top" aria-label="KrishiRakshak home">
+          <span class="brand-mark" aria-hidden="true">✦</span>
+          <span>KrishiRakshak</span>
+        </a>
+        <div class="navigation-actions">
+          <span class="service-state" id="serviceState">
+            <span class="state-dot" aria-hidden="true"></span>
+            <span data-i18n="checking">Checking service</span>
+          </span>
+          <label class="sr-only" for="language">Interface language</label>
+          <select id="language" class="language-select">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+            <option value="mr">मराठी</option>
+            <option value="ta">தமிழ்</option>
+            <option value="te">తెలుగు</option>
+            <option value="bn">বাংলা</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero container">
+        <div class="hero-copy">
+          <p class="eyebrow" data-i18n="eyebrow">Crop intelligence for practical action</p>
+          <h1>
+            <span data-i18n="heroLineOne">See crop threats early.</span>
+            <span class="accent" data-i18n="heroLineTwo">Verify before you act.</span>
+          </h1>
+          <p class="hero-description" data-i18n="heroDescription">
+            Combine a crop photograph with live weather and optional measured soil data to
+            prioritise field checks—without pretending the prototype replaces an expert.
+          </p>
+          <div class="hero-stats" aria-label="Prototype coverage">
+            <div><strong>38</strong><span data-i18n="classes">model classes</span></div>
+            <div><strong>14</strong><span data-i18n="crops">supported crop types</span></div>
+            <div><strong>3</strong><span data-i18n="signals">combined signals</span></div>
+          </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <span class="sun"></span>
+          <span class="hill hill-back"></span>
+          <span class="hill hill-front"></span>
+          <span class="plant-stem"></span>
+          <span class="plant-leaf leaf-one"></span>
+          <span class="plant-leaf leaf-two"></span>
+          <span class="plant-leaf leaf-three"></span>
+          <span class="visual-chip">IMAGE + WEATHER + SOIL</span>
+        </div>
+      </section>
+
+      <section class="container mode-banner" id="modeBanner" aria-live="polite">
+        <span class="mode-icon" aria-hidden="true">i</span>
+        <div>
+          <strong id="modeTitle">Loading model status…</strong>
+          <p id="modeMessage">The application is checking which inference mode is active.</p>
+        </div>
+      </section>
+
+      <section class="workspace container" id="analysis">
+        <form class="analysis-card" id="analysisForm" enctype="multipart/form-data" novalidate>
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker" data-i18n="newCheck">New field check</p>
+              <h2 data-i18n="formTitle">Analyse a crop image</h2>
+            </div>
+            <span data-i18n="timeHint">Usually under one minute</span>
+          </div>
+
+          <div class="form-grid">
+            <div class="field-group field-wide">
+              <label for="imageInput" data-i18n="imageLabel">Crop photograph</label>
+              <div class="upload-zone" id="uploadZone">
+                <input
+                  id="imageInput"
+                  name="image"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  capture="environment"
+                  required
+                >
+                <div class="upload-prompt" id="uploadPrompt">
+                  <span class="upload-symbol" aria-hidden="true">↥</span>
+                  <strong data-i18n="uploadTitle">Choose or capture one clear leaf image</strong>
+                  <small data-i18n="uploadHint">JPG, PNG, or WebP · maximum 8 MB</small>
+                </div>
+                <div class="image-preview" id="imagePreview" hidden>
+                  <img id="previewImage" alt="Selected crop preview">
+                  <div>
+                    <strong id="previewName"></strong>
+                    <small id="previewMeta"></small>
+                  </div>
+                  <button type="button" class="text-button" id="removeImage" data-i18n="remove">
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="cropSelect" data-i18n="cropLabel">Crop type</label>
+              <select id="cropSelect" name="crop">
+                <option value="" data-i18n="cropPlaceholder">Let the model identify it</option>
+              </select>
+              <p class="field-help" data-i18n="cropHelp">
+                Selecting the known crop helps flag model mismatches.
+              </p>
+            </div>
+
+            <div class="field-group" id="demoScenarioGroup" hidden>
+              <label for="demoScenario" data-i18n="scenarioLabel">Demo scenario</label>
+              <select id="demoScenario" name="demo_scenario"></select>
+              <p class="field-help" data-i18n="scenarioHelp">
+                This controls a labelled simulation; it does not inspect image symptoms.
+              </p>
+            </div>
+
+            <div class="field-group field-wide">
+              <label for="location" data-i18n="locationLabel">Farm location</label>
+              <div class="location-row">
+                <input
+                  id="location"
+                  name="location"
+                  type="text"
+                  maxlength="120"
+                  autocomplete="address-level2"
+                  placeholder="Village, district, or PIN code"
+                  data-i18n-placeholder="locationPlaceholder"
+                >
+                <button type="button" class="secondary-button" id="locateButton">
+                  <span aria-hidden="true">⌖</span>
+                  <span data-i18n="useLocation">Use device location</span>
+                </button>
+              </div>
+              <p class="field-help" id="locationStatus" data-i18n="locationHelp">
+                Used only when live weather is enabled. Coordinates are not saved in history.
+              </p>
+              <label class="check-line">
+                <input type="checkbox" id="weatherEnabled" checked>
+                <span data-i18n="weatherConsent">
+                  Use this location to fetch current weather and a three-day forecast.
+                </span>
+              </label>
+            </div>
+
+            <details class="soil-panel field-wide">
+              <summary data-i18n="soilSummary">Add measured soil data (optional)</summary>
+              <p data-i18n="soilNote">
+                Enter sensor or test values only. KrishiRakshak never guesses soil pH or moisture from a photo.
+              </p>
+              <div class="soil-grid">
+                <div class="field-group">
+                  <label for="soilPh" data-i18n="soilPh">Soil pH</label>
+                  <input id="soilPh" name="soil_ph" type="number" min="0" max="14" step="0.1" placeholder="e.g. 6.5">
+                </div>
+                <div class="field-group">
+                  <label for="soilMoisture" data-i18n="soilMoisture">Soil moisture (%)</label>
+                  <input id="soilMoisture" name="soil_moisture" type="number" min="0" max="100" step="0.1" placeholder="e.g. 55">
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <div class="privacy-note">
+            <span aria-hidden="true">⌁</span>
+            <span data-i18n="privacyNote">
+              The image is analysed in memory and is not stored. Only a compact result summary is kept in this browser’s private history.
+            </span>
+          </div>
+
+          <button class="primary-button" id="analyseButton" type="submit">
+            <span data-i18n="analyse">Analyse crop health</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </form>
+
+        <aside class="how-card">
+          <p class="section-kicker" data-i18n="howKicker">What the prototype does</p>
+          <h2 data-i18n="howTitle">Evidence first, claims second</h2>
+          <ol class="process-list">
+            <li>
+              <span>1</span>
+              <div><strong data-i18n="stepOneTitle">Checks image quality</strong><p data-i18n="stepOneText">Flags dark, blurred, or very small photographs.</p></div>
+            </li>
+            <li>
+              <span>2</span>
+              <div><strong data-i18n="stepTwoTitle">Runs image classification</strong><p data-i18n="stepTwoText">Uses the optional PlantVillage model or an explicitly labelled demo scenario.</p></div>
+            </li>
+            <li>
+              <span>3</span>
+              <div><strong data-i18n="stepThreeTitle">Adds live context</strong><p data-i18n="stepThreeText">Weather and measured soil signals adjust follow-up urgency.</p></div>
+            </li>
+          </ol>
+          <div class="not-yet">
+            <strong data-i18n="notYetTitle">Not claimed in this version</strong>
+            <p data-i18n="notYetText">No fake SMS delivery, no photo-derived soil readings, and no tonnes-per-hectare yield prediction.</p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="results container" id="results" hidden aria-live="polite">
+        <div class="section-heading results-heading">
+          <div>
+            <p class="section-kicker" data-i18n="resultKicker">Field intelligence</p>
+            <h2 data-i18n="resultTitle">Screening result</h2>
+          </div>
+          <span class="risk-badge" id="riskBadge">—</span>
+        </div>
+
+        <div class="result-grid">
+          <article class="result-card diagnosis-card">
+            <div class="card-label-row">
+              <span class="card-label" data-i18n="imageFinding">Image finding</span>
+              <span class="source-badge" id="sourceBadge">—</span>
+            </div>
+            <div class="diagnosis-heading">
+              <span class="diagnosis-icon" id="diagnosisIcon" aria-hidden="true">?</span>
+              <div>
+                <h3 id="diagnosisName">—</h3>
+                <p id="diagnosisMeta">—</p>
+              </div>
+            </div>
+            <p class="result-summary" id="diagnosisSummary"></p>
+            <div class="quality-line">
+              <span data-i18n="quality">Photo quality</span>
+              <strong id="qualityValue">—</strong>
+            </div>
+            <div id="warningList" class="warning-list"></div>
+          </article>
+
+          <article class="result-card warning-card">
+            <div class="card-label-row">
+              <span class="card-label" data-i18n="earlyWarning">Early-warning priority</span>
+              <span id="riskScore">—</span>
+            </div>
+            <h3 id="riskPriority">—</h3>
+            <p id="riskDisclaimer"></p>
+            <div class="factor-list" id="factorList"></div>
+            <span class="pest-chip" id="pestSignal">—</span>
+          </article>
+
+          <article class="result-card weather-card">
+            <div class="card-label-row">
+              <span class="card-label" data-i18n="weatherContext">Weather context</span>
+              <span id="weatherSource">—</span>
+            </div>
+            <h3 id="weatherLocation">—</h3>
+            <div class="weather-values" id="weatherValues"></div>
+            <p id="weatherMessage"></p>
+          </article>
+
+          <article class="result-card action-card">
+            <span class="card-label" data-i18n="nextActions">Recommended next actions</span>
+            <ol id="actionList"></ol>
+            <details class="alternatives-panel">
+              <summary data-i18n="alternatives">Other model possibilities</summary>
+              <ul id="alternativeList"></ul>
+            </details>
+          </article>
+
+          <article class="result-card yield-card">
+            <span class="card-label" data-i18n="yieldPressure">Yield-protection indicator</span>
+            <div class="yield-heading"><strong id="yieldLevel">—</strong><span id="yieldLabel">—</span></div>
+            <p id="yieldMessage"></p>
+          </article>
+
+          <article class="result-card limitation-card">
+            <span class="card-label" data-i18n="limitations">Limits and verification</span>
+            <p id="modelLimitation"></p>
+            <p id="resultDisclaimer"></p>
+            <small data-i18n="englishResults">Agronomic result text is currently provided in English.</small>
+          </article>
+        </div>
+      </section>
+
+      <section class="history container" id="historySection">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker" data-i18n="historyKicker">This device</p>
+            <h2 data-i18n="historyTitle">Recent crop checks</h2>
+          </div>
+          <button class="text-button" type="button" id="refreshHistory" data-i18n="refresh">Refresh</button>
+        </div>
+        <div class="history-list" id="historyList">
+          <p class="empty-state" data-i18n="historyLoading">Loading recent checks…</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-content">
+        <span>© 2026 KrishiRakshak · SIH research prototype</span>
+        <span data-i18n="footerText">Designed for responsible field screening—not final diagnosis.</span>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
